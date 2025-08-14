@@ -24,7 +24,7 @@ THE SOFTWARE.
 
 */
 
-#include "cpu.h"
+#include "fbow/cpu.h"
 
 #include <iostream>
 

@@ -26,7 +26,7 @@
 #   BASIC CONFIGURATION
 # ------------------------------------------------------
 
-cmake_minimum_required(VERSION 2.9)
+cmake_minimum_required(VERSION 3.20)
 
 project(fbow CXX C)
 
@@ -76,9 +76,15 @@ option(BUILD_TESTS "Set to ON to build tests" OFF)
 option(BUILD_SHARED_LIBS "Set to OFF to build static libraries" ON)
 option(USE_CONTRIB "Set ON to use OpenCV contrib modules" OFF)
 
-option(USE_AVX "Set on/off" ON)
-option(USE_SSE3 "Set on/off" ON)
-option(USE_SSE4 "Set on/off" ON)
+if (APPLE)
+    option(USE_AVX "Set on/off" OFF)
+    option(USE_SSE3 "Set on/off" OFF)
+    option(USE_SSE4 "Set on/off" OFF)
+else()
+    option(USE_AVX "Set on/off" ON)
+    option(USE_SSE3 "Set on/off" ON)
+    option(USE_SSE4 "Set on/off" ON)
+endif()
 
 # ------------------------------------------------------
 #   find dependencies
@@ -256,15 +262,20 @@ else()
 endif()
 
 find_package(OpenMP)
-if(OPENMP_FOUND)
-    add_compile_options(-DUSE_OPENMP)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS}${OpenMP_C_FLAGS}")
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}${OpenMP_CXX_FLAGS}")
+# if(OPENMP_FOUND)
+#     add_compile_options(-DUSE_OPENMP)
+#     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+#     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
+#     message("CMAKE_CXX_PRINTS ${OpenMP_CXX_FLAGS} ${OpenMP_CXX_INCLUDE_DIR} ${OpenMP_CXX_LIBRARIES}")
+# endif()
+if(NOT TARGET OpenMP::OpenMP_CXX)
+    add_library(OpenMP::OpenMP_CXX IMPORTED INTERFACE)
+    message("CREATING DUMMY TARGET OpenMP::OpenMP_CXX")
 endif()
 
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE}${CMAKE_CXX_FLAGS}")
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}${CMAKE_CXX_FLAGS}")
-set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO}${CMAKE_CXX_FLAGS}")
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${CMAKE_CXX_FLAGS}")
+set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${CMAKE_CXX_FLAGS}")
+set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} ${CMAKE_CXX_FLAGS}")
 
 set(CMAKE_EXE_LINKER_FLAGS ${CMAKE_EXE_LINKER_FLAGS} ${EXTRA_EXE_LINKER_FLAGS})
 set(CMAKE_EXE_LINKER_FLAGS_RELEASE ${CMAKE_EXE_LINKER_FLAGS_RELEASE} ${EXTRA_EXE_LINKER_FLAGS_RELEASE})
@@ -289,7 +300,7 @@ set_target_properties(fbow PROPERTIES
         CLEAN_DIRECT_OUTPUT 1
         OUTPUT_NAME ${PROJECT_NAME})
 
-target_link_libraries(fbow ${OpenCV_LIBS} ${OpenMP_CXX_LIBRARIES})
+target_link_libraries(fbow ${OpenCV_LIBS} OpenMP::OpenMP_CXX)
 target_include_directories(fbow PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>)

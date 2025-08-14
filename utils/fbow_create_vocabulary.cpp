@@ -25,7 +25,7 @@ THE SOFTWARE.
 */
 
 #include "cmd_line_parser.h"
-#include "vocabulary_creator.h"
+#include "fbow/vocabulary_creator.h"
 
 #include <iostream>
 #include <fstream>
