@@ -26,7 +26,7 @@
 #   BASIC CONFIGURATION
 # ------------------------------------------------------
 
-cmake_minimum_required(VERSION 3.12)
+cmake_minimum_required(VERSION 3.20)
 
 project(fbow CXX)
 
@@ -66,10 +66,22 @@ else()
     set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_INSTALL_PREFIX}/lib/cmake/" "/usr/lib/cmake" "/usr/local/lib/cmake")
 endif()
 
-option(BUILD_UTILS "Build utils" OFF)
-option(BUILD_TESTS "Build tests" OFF)
-option(BUILD_SHARED_LIBS "Build static libraries" ON)
-option(USE_CONTRIB "Use xfeatures2d from OpenCV contrib modules" OFF)
+
+option(USE_OWN_EIGEN3 "Set to OFF to use a standard eigen3 version" ON)
+option(BUILD_UTILS "Set to ON to build utils" OFF)
+option(BUILD_TESTS "Set to ON to build tests" OFF)
+option(BUILD_SHARED_LIBS "Set to OFF to build static libraries" ON)
+option(USE_CONTRIB "Set ON to use OpenCV contrib modules" OFF)
+
+if (APPLE)
+    option(USE_AVX "Set on/off" OFF)
+    option(USE_SSE3 "Set on/off" OFF)
+    option(USE_SSE4 "Set on/off" OFF)
+else()
+    option(USE_AVX "Set on/off" ON)
+    option(USE_SSE3 "Set on/off" ON)
+    option(USE_SSE4 "Set on/off" ON)
+endif()
 
 # ------------------------------------------------------
 #   find dependencies
@@ -234,9 +246,15 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang" 
     set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O2 -g3 -DDEBUG -D_DEBUG")
 endif()
 
+
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} ${CMAKE_CXX_FLAGS}")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} ${CMAKE_CXX_FLAGS}")
 set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "${CMAKE_CXX_FLAGS_RELWITHDEBINFO} ${CMAKE_CXX_FLAGS}")
+
+set(CMAKE_EXE_LINKER_FLAGS ${CMAKE_EXE_LINKER_FLAGS} ${EXTRA_EXE_LINKER_FLAGS})
+set(CMAKE_EXE_LINKER_FLAGS_RELEASE ${CMAKE_EXE_LINKER_FLAGS_RELEASE} ${EXTRA_EXE_LINKER_FLAGS_RELEASE})
+set(CMAKE_EXE_LINKER_FLAGS_DEBUG ${CMAKE_EXE_LINKER_FLAGS_DEBUG} ${EXTRA_EXE_LINKER_FLAGS_DEBUG})
+
 
 # ------------------------------------------------------
 #   fbow library
@@ -259,6 +277,7 @@ set_target_properties(fbow PROPERTIES
         CLEAN_DIRECT_OUTPUT 1
         OUTPUT_NAME ${PROJECT_NAME})
 
+
 find_package(OpenMP)
 if(OPENMP_FOUND)
     add_compile_options(-DUSE_OPENMP)
@@ -273,6 +292,7 @@ target_link_libraries(fbow
         opencv_highgui
         "$<$<BOOL:${USE_CONTRIB}>:opencv_xfeatures2d>"
 )
+
 target_include_directories(fbow PUBLIC
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>"
         "$<INSTALL_INTERFACE:include>")

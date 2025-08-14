@@ -24,7 +24,7 @@ THE SOFTWARE.
 
 */
 
-#include "fbow.h"
+#include "fbow/fbow.h"
 #include "cmd_line_parser.h"
 
 #include <iostream>
